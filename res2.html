@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban | Modern City Dining</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Midnight Gold -->
+    <!-- Application Structure Plan: A sophisticated single-page flow for an urban. The structure is: Hero (sets a modern tone), Daily Specials (immediate engagement with a timer), About (shares the brand story), Menu (core offering with advanced filtering), Events/Bookings (interactive calendar), Testimonials (social proof), and Order (action-oriented). This structure guides the user from discovery to interaction and conversion seamlessly. -->
+    <!-- Visualization & Content Choices: The Daily Specials section uses a countdown timer (Goal: Urgency/Engagement) to promote time-sensitive offers. The Events Calendar (Goal: Inform/Organize) is a visual grid where interaction (clicking a date) reveals contextual information and pre-fills a form, streamlining the booking process. The menu enhances comparison with new dietary icons and filters. The cart is improved with image thumbnails for quicker recognition. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f7f4; /* A warm off-white */
+            color: #1f2937; /* A deep charcoal */
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1974&auto=format&fit=crop') no-repeat center center/cover;
+        }
+        .sticky-nav {
+            transform: translateY(-100%);
+            animation: slideDown 0.5s forwards ease-out;
+        }
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s forwards ease-out;
+        }
+        .menu-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        
+        /* New Styles */
+        .btn-primary {
+            @apply bg-amber-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300 ease-in-out;
+        }
+        .btn-primary:hover {
+            @apply bg-amber-700 shadow-lg;
+        }
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active {
+            background-color: #1f2937;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.6s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .calendar-day.event::after {
+            content: '';
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #d97706; /* amber-600 */
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header & Navigation -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#home" class="text-3xl font-bold font-display text-white">Urban</a>
+            <div class="hidden md:flex space-x-6">
+                <a href="#specials" class="text-white hover:text-amber-300 transition">Specials</a>
+                <a href="#about" class="text-white hover:text-amber-300 transition">About</a>
+                <a href="#menu" class="text-white hover:text-amber-300 transition">Menu</a>
+                <a href="#events" class="text-white hover:text-amber-300 transition">Events</a>
+                <a href="#order" class="text-white hover:text-amber-300 transition btn-primary !py-2 !px-4">Order Online</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden text-white text-2xl">☰</button>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-gray-800 bg-opacity-95">
+            <a href="#specials" class="block text-white text-center py-3">Specials</a>
+            <a href="#about" class="block text-white text-center py-3">About</a>
+            <a href="#menu" class="block text-white text-center py-3">Menu</a>
+            <a href="#events" class="block text-white text-center py-3">Events</a>
+            <a href="#order" class="block text-white text-center py-3">Order Online</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section h-screen flex items-center justify-center">
+            <div class="text-center text-white">
+                <h1 class="text-5xl md:text-7xl font-bold font-display fade-in-up">Urban</h1>
+                <p class="text-lg md:text-xl mt-4 max-w-2xl fade-in-up" style="animation-delay: 0.4s;">Where culinary artistry meets city vibes. A modern dining experience in the heart of Bengaluru.</p>
+            </div>
+        </section>
+
+        <!-- Daily Specials Section -->
+        <section id="specials" class="py-20 bg-gray-900 text-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-4xl font-bold font-display mb-10 reveal">Today's Features</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 reveal" style="transition-delay: 100ms;">
+                        <h3 class="text-2xl font-display text-amber-400">Truffle Risotto</h3>
+                        <p class="mt-2 text-gray-400">Creamy Arborio rice with wild mushrooms, black truffle, and parmesan shavings.</p>
+                    </div>
+                    <div class="bg-amber-600 p-8 rounded-lg border-2 border-amber-400 reveal scale-105 shadow-xl" style="transition-delay: 200ms;">
+                        <h3 class="text-2xl font-display font-bold">Happy Hour Special!</h3>
+                        <p class="mt-2 text-amber-100">50% off select cocktails. A perfect start to your evening.</p>
+                        <div id="countdown-timer" class="mt-4 text-3xl font-bold font-mono tracking-widest"></div>
+                        <p class="text-sm text-amber-200">Ends Today At 7:00 PM</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 reveal" style="transition-delay: 300ms;">
+                        <h3 class="text-2xl font-display text-amber-400">Seared Scallops</h3>
+                        <p class="mt-2 text-gray-400">With a cauliflower purée, crispy prosciutto, and a lemon-butter sauce.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="reveal">
+                        <h2 class="text-4xl font-bold font-display mb-4">Our Vision</h2>
+                        <p class="text-gray-600 leading-relaxed mb-4">Urban was founded on a simple idea: to create a dining space that's as vibrant and dynamic as Bengaluru itself. We blend global culinary techniques with the finest local ingredients to craft dishes that are both innovative and comforting.</p>
+                        <p class="text-gray-600 leading-relaxed">Our space is designed to be a sanctuary in the city—a place for conversation, celebration, and culinary exploration. We are more than a restaurant; we're a community hub for food lovers.</p>
+                    </div>
+                    <div class="reveal" style="transition-delay: 200ms;">
+                        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=2070&auto=format&fit=crop" alt="Interior of Urban" class="rounded-lg shadow-xl w-full">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold font-display text-center mb-4 reveal">Explore Our Menu</h2>
+                <div id="menu-filters" class="flex flex-wrap justify-center gap-2 md:gap-4 mb-10 reveal" style="transition-delay: 100ms;">
+                    <button class="filter-btn active px-4 py-2 rounded-full font-semibold border-2 border-gray-300 text-gray-600" data-filter="all">All</button>
+                    <button class="filter-btn px-4 py-2 rounded-full font-semibold border-2 border-gray-300 text-gray-600" data-filter="mains">Mains</button>
+                    <button class="filter-btn px-4 py-2 rounded-full font-semibold border-2 border-gray-300 text-gray-600" data-filter="starters">Starters</button>
+                    <button class="filter-btn px-4 py-2 rounded-full font-semibold border-2 border-gray-300 text-gray-600" data-filter="desserts">Desserts</button>
+                    <span class="border-l-2 mx-2"></span>
+                    <button class="filter-btn px-4 py-2 rounded-full font-semibold border-2 border-gray-300 text-gray-600" data-filter="v">Vegan</button>
+                    <button class="filter-btn px-4 py-2 rounded-full font-semibold border-2 border-gray-300 text-gray-600" data-filter="gf">Gluten-Free</button>
+                </div>
+                <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                    <!-- Menu items will be injected here by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Events & Bookings Section -->
+        <section id="events" class="py-20 bg-white">
+            <div class="container mx-auto px-6 max-w-6xl">
+                <h2 class="text-4xl font-bold font-display text-center mb-10 reveal">Events & Bookings</h2>
+                <div class="grid lg:grid-cols-5 gap-10">
+                    <div class="lg:col-span-3 reveal" style="transition-delay: 100ms;">
+                        <div class="bg-gray-900 text-white p-4 rounded-t-lg flex justify-between items-center">
+                            <button id="prev-month" class="px-3 py-1">&lt;</button>
+                            <h3 id="month-year" class="text-xl font-semibold"></h3>
+                            <button id="next-month" class="px-3 py-1">&gt;</button>
+                        </div>
+                        <div id="calendar-grid" class="grid grid-cols-7 gap-1 bg-gray-200 p-1 rounded-b-lg"></div>
+                        <div id="event-details" class="mt-4 p-4 bg-amber-100 text-amber-800 rounded-lg hidden"></div>
+                    </div>
+                    <div class="lg:col-span-2 reveal" style="transition-delay: 200ms;">
+                        <div id="reservation-form-container" class="bg-gray-50 p-8 rounded-lg shadow-lg">
+                            <h3 class="text-2xl font-display font-bold mb-4">Book a Table</h3>
+                            <form id="reservation-form" class="grid grid-cols-1 gap-4">
+                                <input type="text" placeholder="Full Name" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                                <input type="number" placeholder="Number of Guests" min="1" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                                <input type="date" id="reservation-date" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                                <input type="time" required value="19:00" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                                <button type="submit" class="w-full btn-primary">Reserve Now</button>
+                            </form>
+                        </div>
+                        <div id="reservation-confirmation" class="hidden text-center bg-green-100 text-green-800 p-8 rounded-lg shadow-lg">
+                            <h3 class="text-2xl font-display font-bold">Reservation Confirmed!</h3>
+                            <p class="mt-2">Thank you! A confirmation has been sent to your email. We look forward to welcoming you.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Order Section -->
+        <section id="order" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold font-display text-center mb-12 reveal">Order for Takeaway</h2>
+                <div class="flex flex-col lg:flex-row gap-12">
+                    <div class="lg:w-2/3 bg-white p-8 rounded-lg shadow-lg reveal" style="transition-delay: 100ms;">
+                         <form id="order-form">
+                             <h3 class="text-2xl font-display mb-6">Your Details</h3>
+                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <input type="text" placeholder="First Name" required class="p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                                <input type="text" placeholder="Last Name" required class="p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                                <input type="email" placeholder="Email Address" required class="md:col-span-2 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                                <input type="tel" placeholder="Phone Number" required class="md:col-span-2 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600">
+                                <button type="submit" class="md:col-span-2 w-full btn-primary">Submit Order</button>
+                            </div>
+                         </form>
+                         <div id="order-confirmation" class="hidden text-center">
+                            <h3 class="text-3xl font-display text-green-700 mb-4">Thank You!</h3>
+                            <p class="text-gray-600">Your order is confirmed and will be ready in 25 minutes.</p>
+                         </div>
+                    </div>
+                    <div class="lg:w-1/3 p-6 bg-white rounded-lg shadow-lg h-fit sticky top-28 reveal" style="transition-delay: 200ms;">
+                        <div class="flex justify-between items-center border-b border-gray-200 pb-4 mb-4">
+                            <h3 class="text-2xl font-display">Your Cart</h3>
+                            <button id="clear-cart-btn" class="text-sm text-gray-500 hover:text-red-600 transition hidden">Clear All</button>
+                        </div>
+                        <div id="cart-items" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                           <p class="text-gray-500 text-center">Your cart is empty.</p>
+                        </div>
+                        <div id="cart-total-section" class="border-t border-gray-200 pt-4 mt-6 hidden">
+                            <div class="flex justify-between font-bold text-lg">
+                                <span>Total:</span>
+                                <span id="cart-total">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-6 text-center">
+            <p class="font-display text-2xl mb-4">Urban</p>
+            <div class="text-gray-400">
+                <p>123 MG Road, Bengaluru, Karnataka 560001</p>
+                <p class="mt-2 font-semibold">Contact: (080) 1234 5678 | contact@urban</p>
+            </div>
+            <p class="text-gray-500 mt-8 text-sm">&copy; 2025 Urban. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const menuItems = [
+            { id: 1, name: 'Pan-Seared Salmon', category: 'mains', description: 'With a lemon-dill sauce, served over asparagus risotto.', price: 1850, image: 'https://placehold.co/600x400/3A4D3B/E8DFCA?text=Salmon', tags: ['gf'] },
+            { id: 2, name: 'Wild Mushroom Gnocchi', category: 'mains', description: 'Handmade potato gnocchi with a creamy truffle and wild mushroom sauce.', price: 1400, image: 'https://placehold.co/600x400/847565/F1EFE6?text=Gnocchi', tags: [] },
+            { id: 3, name: 'Burrata Caprese', category: 'starters', description: 'Fresh burrata, heirloom tomatoes, basil, and a balsamic glaze.', price: 850, image: 'https://placehold.co/600x400/C73838/FFFFFF?text=Burrata', tags: ['gf'] },
+            { id: 4, name: 'Quinoa Salad', category: 'starters', description: 'With roasted vegetables, avocado, and a citrus vinaigrette.', price: 750, image: 'https://placehold.co/600x400/98B574/FFFFFF?text=Salad', tags: ['v', 'gf'] },
+            { id: 5, 'name': 'Lava Cake', category: 'desserts', description: 'Molten chocolate lava cake with a raspberry coulis and vanilla bean ice cream.', price: 600, image: 'https://placehold.co/600x400/4F342B/FFFFFF?text=Lava+Cake', tags: [] },
+            { id: 6, 'name': 'Avocado Toast', category: 'starters', description: 'Sourdough toast with smashed avocado, feta, and chili flakes.', price: 700, image: 'https://placehold.co/600x400/6C873C/FFFFFF?text=Avocado', tags: [] },
+            { id: 7, name: 'Vegan Burger', category: 'mains', description: 'Plant-based patty, vegan cheese, lettuce, tomato on a brioche bun.', price: 1100, image: 'https://placehold.co/600x400/D29952/FFFFFF?text=Burger', tags: ['v'] },
+            { id: 8, name: 'Coconut Panna Cotta', category: 'desserts', description: 'A dairy-free twist on the classic, served with mango sorbet.', price: 550, image: 'https://placehold.co/600x400/EFE0D3/333333?text=Panna+Cotta', tags: ['v', 'gf'] }
+        ];
+
+        let cart = [];
+        const menuGrid = document.getElementById('menu-grid');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotalEl = document.getElementById('cart-total');
+        const cartTotalSection = document.getElementById('cart-total-section');
+        const menuFilters = document.getElementById('menu-filters');
+        const clearCartBtn = document.getElementById('clear-cart-btn');
+
+        function renderMenu(filter = 'all') {
+            const filteredItems = menuItems.filter(item => {
+                if (filter === 'all') return true;
+                if (filter === 'v' || filter === 'gf') return item.tags.includes(filter);
+                return item.category === filter;
+            });
+
+            menuGrid.innerHTML = filteredItems.map(item => `
+                <div class="menu-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 flex flex-col">
+                    <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover">
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="text-2xl font-bold font-display">${item.name}</h3>
+                        <div class="flex gap-2 mt-2">
+                            ${item.tags.includes('v') ? '<span class="text-xs font-semibold bg-green-100 text-green-800 px-2 py-1 rounded-full">Vegan</span>' : ''}
+                            ${item.tags.includes('gf') ? '<span class="text-xs font-semibold bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Gluten-Free</span>' : ''}
+                        </div>
+                        <p class="text-gray-600 mt-2 flex-grow">${item.description}</p>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-xl font-bold font-display text-amber-700">₹${item.price.toFixed(2)}</span>
+                            <button class="add-to-cart-btn bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-900 transition relative font-semibold" data-id="${item.id}">Add</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        menuFilters.addEventListener('click', e => {
+            if (e.target.tagName === 'BUTTON') {
+                document.querySelector('.filter-btn.active').classList.remove('active');
+                e.target.classList.add('active');
+                renderMenu(e.target.dataset.filter);
+            }
+        });
+
+        function renderCart() {
+            clearCartBtn.classList.toggle('hidden', cart.length === 0);
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center">Your cart is empty.</p>';
+                cartTotalSection.classList.add('hidden');
+                return;
+            }
+
+            cartItemsContainer.innerHTML = cart.map(cartItem => {
+                const menuItem = menuItems.find(item => item.id === cartItem.id);
+                return `
+                    <div class="flex justify-between items-center text-sm gap-4">
+                        <img src="${menuItem.image}" alt="${menuItem.name}" class="w-12 h-12 object-cover rounded-md">
+                        <div class="flex-grow">
+                            <p class="font-bold truncate">${menuItem.name}</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <button class="cart-quantity-btn w-5 h-5 bg-gray-200 rounded-full font-bold" data-id="${cartItem.id}" data-change="-1">-</button>
+                                <span>${cartItem.quantity}</span>
+                                <button class="cart-quantity-btn w-5 h-5 bg-gray-200 rounded-full font-bold" data-id="${cartItem.id}" data-change="1">+</button>
+                            </div>
+                        </div>
+                        <span class="font-semibold text-right">₹${(menuItem.price * cartItem.quantity).toFixed(2)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const total = cart.reduce((sum, cartItem) => sum + (menuItems.find(item => item.id === cartItem.id).price * cartItem.quantity), 0);
+            
+            cartTotalEl.textContent = `₹${total.toFixed(2)}`;
+            cartTotalSection.classList.remove('hidden');
+        }
+
+        menuGrid.addEventListener('click', e => {
+            if (e.target.classList.contains('add-to-cart-btn')) {
+                const itemId = parseInt(e.target.dataset.id);
+                const existingItem = cart.find(item => item.id === itemId);
+                if (existingItem) existingItem.quantity++;
+                else cart.push({ id: itemId, quantity: 1 });
+                renderCart();
+            }
+        });
+
+        cartItemsContainer.addEventListener('click', e => {
+            if (e.target.classList.contains('cart-quantity-btn')) {
+                const itemId = parseInt(e.target.dataset.id);
+                const change = parseInt(e.target.dataset.change);
+                const itemInCart = cart.find(item => item.id === itemId);
+                if (itemInCart) {
+                    itemInCart.quantity += change;
+                    if (itemInCart.quantity <= 0) cart = cart.filter(item => item.id !== itemId);
+                }
+                renderCart();
+            }
+        });
+        
+        clearCartBtn.addEventListener('click', () => {
+            cart = [];
+            renderCart();
+        });
+
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            header.classList.toggle('bg-gray-900', window.scrollY > 50);
+            header.classList.toggle('shadow-lg', window.scrollY > 50);
+            header.classList.toggle('sticky-nav', window.scrollY > 50);
+        });
+
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        mobileMenu.addEventListener('click', (e) => {
+            if (e.target.tagName === 'A') mobileMenu.classList.add('hidden');
+        });
+
+        const orderForm = document.getElementById('order-form');
+        const orderConfirmation = document.getElementById('order-confirmation');
+        orderForm.addEventListener('submit', e => {
+            e.preventDefault();
+            if(cart.length === 0){
+                alert("Your cart is empty. Please add items before ordering.");
+                return;
+            }
+            orderForm.classList.add('hidden');
+            orderConfirmation.classList.remove('hidden');
+            cart = [];
+            renderCart();
+        });
+
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => observer.observe(el));
+
+        // Countdown Timer Logic
+        const countdownEl = document.getElementById('countdown-timer');
+        function updateCountdown() {
+            const now = new Date();
+            const target = new Date(now);
+            target.setHours(19, 0, 0, 0); // 7:00 PM today
+
+            const diff = target - now;
+
+            if (diff <= 0) {
+                countdownEl.innerHTML = "00:00:00";
+                return;
+            }
+
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24).toString().padStart(2, '0');
+            const minutes = Math.floor((diff / 1000 / 60) % 60).toString().padStart(2, '0');
+            const seconds = Math.floor((diff / 1000) % 60).toString().padStart(2, '0');
+            
+            countdownEl.innerHTML = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Calendar Logic
+        const monthYearEl = document.getElementById('month-year');
+        const calendarGrid = document.getElementById('calendar-grid');
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+        const eventDetailsEl = document.getElementById('event-details');
+        const reservationDateInput = document.getElementById('reservation-date');
+        
+        const events = { '2025-09-20': 'Live Jazz Night', '2025-09-27': 'Wine Tasting Evening' };
+        let currentDate = new Date('2025-09-13');
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            monthYearEl.textContent = `${currentDate.toLocaleString('default', { month: 'long' })} ${year}`;
+            
+            calendarGrid.innerHTML = '';
+            
+            const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            daysOfWeek.forEach(day => {
+                calendarGrid.innerHTML += `<div class="font-bold text-center text-xs p-2 text-gray-600">${day}</div>`;
+            });
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                calendarGrid.innerHTML += `<div></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                let classes = 'calendar-day relative text-center p-3 cursor-pointer hover:bg-amber-100 rounded-lg';
+                if (events[dateStr]) classes += ' event font-bold';
+                
+                calendarGrid.innerHTML += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
+            }
+        }
+
+        prevMonthBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+        
+        calendarGrid.addEventListener('click', (e) => {
+            if (e.target.classList.contains('calendar-day') && e.target.dataset.date) {
+                const date = e.target.dataset.date;
+                reservationDateInput.value = date;
+                if (events[date]) {
+                    eventDetailsEl.textContent = `Special Event: ${events[date]}`;
+                    eventDetailsEl.classList.remove('hidden');
+                } else {
+                    eventDetailsEl.classList.add('hidden');
+                }
+            }
+        });
+        
+        const reservationForm = document.getElementById('reservation-form');
+        const reservationFormContainer = document.getElementById('reservation-form-container');
+        const reservationConfirmation = document.getElementById('reservation-confirmation');
+        reservationForm.addEventListener('submit', e => {
+            e.preventDefault();
+            reservationFormContainer.classList.add('hidden');
+            reservationConfirmation.classList.remove('hidden');
+        });
+
+        renderCalendar();
+        renderMenu();
+        renderCart();
+    });
+    </script>
+</body>
+</html>
